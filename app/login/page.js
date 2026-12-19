@@ -35,7 +35,10 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { nama } },
+        options: {
+          data: { nama },
+          emailRedirectTo: `${window.location.origin}/`,
+        },
       });
       if (error) {
         setPesanError(terjemahPesan(error));
@@ -104,11 +107,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <button
-        type="button"
-        onClick={gantiMode}
-        className="w-full text-sm  "
-      >
+      <button type="button" onClick={gantiMode} className="w-full text-sm  ">
         <span>
           {mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}
         </span>
