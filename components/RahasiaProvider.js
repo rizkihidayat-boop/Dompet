@@ -1,6 +1,7 @@
 "use client";
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { statusPin, bukaRahasia, kunciRahasia, perpanjangRahasia, perluKunci, pesanPin } from "../lib/rahasia";
+import { ulangiAnimasi } from "../lib/animasi";
 
 // Penjaga mode "terbuka" untuk seluruh aplikasi. Tidak ada halaman atau menu khusus:
 //  - Mengetuk avatar di Home 5 kali memunculkan kotak PIN (atau mengunci kalau sedang terbuka).
@@ -119,6 +120,7 @@ export default function RahasiaProvider({ children }) {
       return;
     }
     terbukaRef.current = true;
+    ulangiAnimasi("home"); // Home meluncurkan kartunya lagi, jadi dompet rahasia ikut "keluar"
     setDialog(false);
     setPesan("");
     setTerbuka(true);

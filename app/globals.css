@@ -36,3 +36,51 @@ input, select { background-color: rgba(255, 255, 255, 0.85); border-radius: 0.75
 
 .sembunyi-scroll { scrollbar-width: none; }
 .sembunyi-scroll::-webkit-scrollbar { display: none; }
+
+/* ===== Animasi ===== */
+
+/* Hilangkan kotak abu-abu bawaan browser HP saat disentuh */
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Tombol/link mengecil sedikit waktu ditekan */
+button:not(:disabled), a {
+  transition: transform 120ms ease-out;
+}
+button:not(:disabled):active, a:active {
+  transform: scale(0.96);
+}
+
+@keyframes naik-muncul {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes geser-masuk {
+  from { opacity: 0; transform: translateX(48px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop-muncul {
+  0%   { opacity: 0; transform: scale(0.8); }
+  70%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Delay = nomor urutan (--i) x 50ms, maksimal urutan 12 supaya list panjang tidak nunggu lama */
+.muncul {        /* baris transaksi: naik pelan */
+  animation: naik-muncul 300ms ease-out backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 50ms);
+}
+.muncul-kanan {  /* kartu dompet: meluncur dari kanan ke kiri */
+  animation: geser-masuk 350ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 50ms);
+}
+.muncul-pop {    /* kartu menu: pop sedikit mantul */
+  animation: pop-muncul 300ms ease-out backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 50ms);
+}
+
+/* Hormati pengguna yang mematikan animasi di HP-nya */
+@media (prefers-reduced-motion: reduce) {
+  .muncul, .muncul-kanan, .muncul-pop, .animate-pulse { animation: none; }
+  button, a { transition: none; }
+  button:not(:disabled):active, a:active { transform: none; }
+}

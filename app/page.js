@@ -15,12 +15,15 @@ import { rupiah } from "../lib/format";
 import { terjemahPesan } from "../lib/pesan";
 import { useRouter } from "next/navigation";
 import FormDompet from "../components/FormDompet";
+import { useAnimasiSekali } from "../lib/animasi";
+import SkeletonBaris from "../components/SkeletonBaris";
 
 const supabase = buatClient();
 
 export default function Home() {
   const router = useRouter();
   const { alihkan, kunciSemua } = useRahasia();
+  const animasi = useAnimasiSekali("home");
   const ketukan = useRef({ jumlah: 0, waktu: 0 });
   const [tampilForm, setTampilForm] = useState(false);
   const [dompet, setDompet] = useState([]);
@@ -32,6 +35,7 @@ export default function Home() {
   const [terakhir, setTerakhir] = useState([]); // 5 transaksi terbaru
   const [petaDompet, setPetaDompet] = useState({});
   const [petaKategori, setPetaKategori] = useState({});
+  const [memuatTerakhir, setMemuatTerakhir] = useState(true); // true selama transaksi terakhir belum datang
 
   // Saat halaman dibuka: cek login dulu. Kalau sudah login, baru ambil dompet.
   useEffect(() => {
@@ -47,6 +51,7 @@ export default function Home() {
         setTerakhir(h.data.slice(0, 5));
         setPetaDompet(pd);
         setPetaKategori(pk);
+        setMemuatTerakhir(false);
       });
       ambilDompet({ termasukRahasia: true }).then((hasil) => {
         setDompet(hasil);
@@ -126,21 +131,30 @@ export default function Home() {
       </div>
 
       {memuat ? (
-        <p className="text-gray-500">Memuat...</p>
+        <div className="mb-4 animate-pulse">
+          <div className="mb-2 h-4 w-20 rounded bg-white/70" />
+          <div className="h-10 w-56 rounded-xl bg-white/70" />
+        </div>
       ) : (
-        <>
-          <Link href="/dashboard" className="mb-4 block">
-            <span className="block text-sm">Total saldo</span>
-            <span className="text-4xl font-bold">{rupiah(total)}</span>
-          </Link>
+        <Link href="/dashboard" className="mb-4 block">
+          <span className="block text-sm">Total saldo</span>
+          <span className="text-4xl font-bold">{rupiah(total)}</span>
+        </Link>
+      )}
 
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xs font-semibold tracking-wide text-gray-500">DOMPET</h2>
-            <button type="button" onClick={() => setTampilForm(true)} className="text-sm font-semibold text-blue-500">
-              Tambah +
-            </button>
-          </div>
-          <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-xs font-semibold tracking-wide text-gray-500">DOMPET</h2>
+        {!memuat && (
+          <button type="button" onClick={() => setTampilForm(true)} className="text-sm font-semibold text-blue-500">
+            Tambah +
+          </button>
+        )}
+      </div>
+      <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        {memuat ? (
+          [0, 1, 2].map((i) => <div key={i} className="h-36 w-44 shrink-0 animate-pulse rounded-2xl bg-white/70" />)
+        ) : (
+          <>
             {dompet.length === 0 && (
               <button type="button" onClick={() => setTampilForm(true)} className="flex h-36 w-44 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-500 text-blue-500">
                 <span className="text-3xl">+</span>
@@ -151,6 +165,7 @@ export default function Home() {
               <KartuDompet
                 key={item.id}
                 urutan={i}
+                animasi={animasi}
                 nama={item.nama}
                 saldo={Number(item.saldo)}
                 punyaOrang={item.kepemilikan === "orang"}
@@ -161,38 +176,45 @@ export default function Home() {
                 }}
               />
             ))}
-          </div>
+          </>
+        )}
+      </div>
 
-          {tampilForm && <FormDompet onSelesai={setelahTambah} onBatal={() => setTampilForm(false)} />}
+      {tampilForm && <FormDompet onSelesai={setelahTambah} onBatal={() => setTampilForm(false)} />}
 
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-gray-500">MENU</h2>
-          <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
-            {MENU.map((m) => (
-              <Link key={m.href} href={m.href} className="flex h-24 w-24 shrink-0 flex-col justify-between rounded-2xl bg-white/80 p-3 shadow-sm">
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${m.warna}`}>
-                  <Ikon nama={m.ikon} className="h-5 w-5" />
-                </span>
-                <span className="text-xs leading-tight">{m.label}</span>
-              </Link>
-            ))}
-          </div>
+      <h2 className="mb-2 text-xs font-semibold tracking-wide text-gray-500">MENU</h2>
+      <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        {MENU.map((m, i) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            style={{ "--i": i }}
+            className={`${animasi ? "muncul-pop" : ""} flex h-24 w-24 shrink-0 flex-col justify-between rounded-2xl bg-white/80 p-3 shadow-sm`}
+          >
+            <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${m.warna}`}>
+              <Ikon nama={m.ikon} className="h-5 w-5" />
+            </span>
+            <span className="text-xs leading-tight">{m.label}</span>
+          </Link>
+        ))}
+      </div>
 
-          <div className="mb-1 flex items-center justify-between">
-            <h2 className="text-xs font-semibold tracking-wide text-gray-500">TRANSAKSI TERAKHIR</h2>
-            <Link href="/history" className="text-sm text-blue-500">
-              Lihat semua &gt;
-            </Link>
-          </div>
-          {terakhir.length === 0 ? (
-            <p className="rounded-2xl bg-white/70 p-3 text-sm text-gray-500">Belum ada transaksi.</p>
-          ) : (
-            <ul className="divide-y divide-white/70 rounded-2xl bg-white/70 px-3">
-              {terakhir.map((t) => (
-                <BarisTransaksi key={t.id} t={t} petaDompet={petaDompet} petaKategori={petaKategori} />
-              ))}
-            </ul>
-          )}
-        </>
+      <div className="mb-1 flex items-center justify-between">
+        <h2 className="text-xs font-semibold tracking-wide text-gray-500">TRANSAKSI TERAKHIR</h2>
+        <Link href="/history" className="text-sm text-blue-500">
+          Lihat semua &gt;
+        </Link>
+      </div>
+      {memuatTerakhir ? (
+        <SkeletonBaris jumlah={3} />
+      ) : terakhir.length === 0 ? (
+        <p className="rounded-2xl bg-white/70 p-3 text-sm text-gray-500">Belum ada transaksi.</p>
+      ) : (
+        <ul className="divide-y divide-white/70 rounded-2xl bg-white/70 px-3">
+          {terakhir.map((t, i) => (
+            <BarisTransaksi key={t.id} t={t} urutan={i} animasi={animasi} petaDompet={petaDompet} petaKategori={petaKategori} />
+          ))}
+        </ul>
       )}
 
       <button type="button" onClick={logOut} className="mt-4 w-full text-sm text-blue-500">

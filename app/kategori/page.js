@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ambilKategori, tambahKategori, gantiNamaKategori, hapusKategori } from "../../lib/kategori";
 import { terjemahPesan } from "../../lib/pesan";
+import { useAnimasiSekali } from "../../lib/animasi";
 
 export default function KelolaKategori() {
+  const animasi = useAnimasiSekali("kategori");
   const [daftar, setDaftar] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [baru, setBaru] = useState("");
@@ -84,8 +86,8 @@ export default function KelolaKategori() {
       {memuat && <p className="text-sm text-gray-500">Memuat...</p>}
       {!memuat && daftar.length === 0 && <p className="text-sm text-gray-500">Belum ada kategori.</p>}
       <ul className="divide-y dark:divide-gray-700">
-        {daftar.map((k) => (
-          <li key={k.id} className="py-2 text-sm">
+        {daftar.map((k, i) => (
+          <li key={k.id} style={{ "--i": i }} className={`${animasi ? "muncul" : ""} py-2 text-sm`}>
             {sedangUbah === k.id ? (
               <div className="flex gap-2">
                 <input

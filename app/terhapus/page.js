@@ -4,8 +4,10 @@ import Link from "next/link";
 import { ambilDompetTerhapus, pulihkanDompet } from "../../lib/dompet";
 import { rupiah, tanggalPendek } from "../../lib/format";
 import { terjemahPesan } from "../../lib/pesan";
+import { useAnimasiSekali } from "../../lib/animasi";
 
 export default function DompetTerhapus() {
+  const animasi = useAnimasiSekali("terhapus");
   const [daftar, setDaftar] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [pesanError, setPesanError] = useState("");
@@ -47,8 +49,8 @@ export default function DompetTerhapus() {
       {memuat && <p className="text-sm text-gray-500">Memuat...</p>}
       {!memuat && daftar.length === 0 && <p className="text-sm text-gray-500">Tidak ada dompet yang dihapus.</p>}
       <ul className="divide-y dark:divide-gray-700">
-        {daftar.map((d) => (
-          <li key={d.id} className="flex items-center justify-between py-2 text-sm">
+        {daftar.map((d, i) => (
+          <li key={d.id} style={{ "--i": i }} className={`${animasi ? "muncul" : ""} flex items-center justify-between py-2 text-sm`}>
             <div>
               <p className="font-semibold">{d.nama}</p>
               <p className="text-xs text-gray-500">

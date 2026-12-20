@@ -6,10 +6,13 @@ import { ambilDompet, ambilPetaNamaDompet } from "../../lib/dompet";
 import { ambilPetaKategori } from "../../lib/kategori";
 import { terjemahPesan } from "../../lib/pesan";
 import BarisTransaksi from "../../components/BarisTransaksi";
+import SkeletonBaris from "../../components/SkeletonBaris";
+import { useAnimasiSekali } from "../../lib/animasi";
 
 const kelasInput = "w-full rounded-lg border border-gray-300 p-2 text-sm dark:bg-gray-800 dark:text-white";
 
 export default function History() {
+  const animasi = useAnimasiSekali("history");
   const [baris, setBaris] = useState([]);
   const [halaman, setHalaman] = useState(0);
   const [adaLagi, setAdaLagi] = useState(false);
@@ -125,10 +128,10 @@ export default function History() {
       {!memuat && baris.length === 0 && !pesanError && (
         <p className="text-sm text-gray-500">Belum ada transaksi.</p>
       )}
-
+      {memuat && baris.length === 0 && <SkeletonBaris />}
       <ul className="divide-y divide-white/70 rounded-2xl bg-white/70 px-3">
-        {baris.map((t) => (
-          <BarisTransaksi key={t.id} t={t} petaDompet={petaDompet} petaKategori={petaKategori}>
+        {baris.map((t, i) => (
+          <BarisTransaksi key={t.id} t={t} urutan={i} animasi={animasi && halaman === 0} petaDompet={petaDompet} petaKategori={petaKategori}>
             <div className="mt-1 text-right text-xs">
               {akanHapus === t.id ? (
                 <span>

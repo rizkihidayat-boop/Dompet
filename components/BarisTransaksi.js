@@ -3,7 +3,7 @@ import { rupiah, tanggalPendek } from "../lib/format";
 
 // Satu baris transaksi bergaya referensi: kotak ikon gelap, judul + info kiri, jumlah kanan.
 // children = aksi tambahan di bawah baris (mis. tombol hapus).
-export default function BarisTransaksi({ t, petaDompet, petaKategori, children }) {
+export default function BarisTransaksi({ t, petaDompet, petaKategori, children, urutan = 0, animasi = false }) {
   const judul =
     t.jenis === "transfer"
       ? `${petaDompet[t.dari_dompet] || "?"} → ${petaDompet[t.ke_dompet] || "?"}`
@@ -16,7 +16,7 @@ export default function BarisTransaksi({ t, petaDompet, petaKategori, children }
   const tanda = t.jenis === "pemasukan" ? "+" : t.jenis === "pengeluaran" ? "-" : "";
   const ikon = t.jenis === "pemasukan" ? "masuk" : t.jenis === "pengeluaran" ? "keluar" : "transfer";
   return (
-    <li className="py-2">
+    <li style={{ "--i": urutan }} className={`${animasi ? "muncul" : ""} py-2`}>
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0f0f2d] text-white">
           <Ikon nama={ikon} />

@@ -12,12 +12,12 @@ const WARNA = [
 // Kartu satu dompet (bisa digeser ke samping).
 //  - Ketuk saldo -> dashboard dompet itu (kalau href diberikan)
 //  - Tombol ×     -> minta hapus (kalau onHapus diberikan)
-export default function KartuDompet({ nama, saldo, href, onHapus, punyaOrang = false, urutan = 0 }) {
+export default function KartuDompet({ nama, saldo, href, onHapus, punyaOrang = false, urutan = 0, animasi = false }) {
   const teks = rupiah(saldo);
   const ukuran = teks.length > 13 ? "text-lg" : "text-2xl";
   const isiSaldo = <p className={`whitespace-nowrap font-bold ${ukuran}`}>{teks}</p>;
   return (
-    <div className={`relative flex h-36 w-44 shrink-0 flex-col justify-between rounded-2xl p-3 text-white shadow-md ${WARNA[urutan % WARNA.length]}`}>
+        <div style={{ "--i": urutan }} className={`${animasi ? "muncul-kanan" : ""} relative flex h-36 w-44 shrink-0 flex-col justify-between rounded-2xl p-3 text-white shadow-md ${WARNA[urutan % WARNA.length]}`}>
       <div className="flex items-start justify-between">
         <h3 className="truncate pr-2 text-sm font-semibold opacity-90">{nama}</h3>
         {onHapus && (
