@@ -150,3 +150,38 @@ KEPUTUSAN YANG PERLU DIKONFIRMASI (default sudah dipilih, mudah diubah)
 6. Dompet rahasia muncul di dropdown form Transaksi hanya selama PIN terbuka (5 menit sejak aktivitas terakhir).
 7. Pulihkan dompet terhapus: kalau namanya bentrok dengan dompet aktif, ditolak dengan pesan.
 BELUM DIKERJAKAN (tahap lanjut di konsep): offline queue, budget per kategori, Docker/deploy Vercel, ganti URL redirect auth.
+
+=====================================================================
+UPDATE 2026-12-20 (keamanan dompet rahasia, migrasi 05, animasi)
+=====================================================================
+Aplikasi sudah dipublish di Vercel.
+
+KEAMANAN DOMPET RAHASIA (temuan teman, sudah diperbaiki di kode)
+1. RahasiaProvider: halaman anak sempat dirender sebelum pemeriksaan penanda kunci selesai. Sekarang "mengunci"
+   mulai dari true dan halaman baru tampil sesudah pemeriksaan (fail-closed).
+2. lib/rahasia.js bukaRahasia(): kalau RPC gagal karena jaringan, penanda tidak dihapus lagi (server mungkin sudah
+   membuka sesi); yang dihapus hanya kalau server pasti menolak (PIN salah dll). panggil() juga aman terhadap respon kosong.
+3. Logout: kunciSemua() (RahasiaProvider) mengunci di database dulu, baru signOut. Sebelumnya kunci jalan sesudah
+   logout sehingga auth.uid() kosong dan tidak mengunci apa pun, tapi penanda terhapus (terlihat berhasil).
+Celah tersisa: kalau kunciRahasia() gagal (offline) saat aplikasi dibuka, halaman tetap tampil. Idenya: buat
+kunciRahasia() mengembalikan sukses/gagal dan tahan halaman bila gagal.
+
+DATABASE: database/05-security-hardening.sql (jalankan terakhir, aman diulang)
+- REVOKE semua hak anon dari dompet, kategori, transaksi; REVOKE TRUNCATE/REFERENCES/TRIGGER dari authenticated.
+- cek_checkpoint() hanya mengembalikan dompet milik sendiri dan dompet rahasia hanya saat PIN terbuka.
+- ubah_pin() dan reset_pin() menambahkan rahasia_sampai = NULL (sesi rahasia ikut ditutup).
+- View saldo_dompet: security_invoker = true.
+Catatan: SQL untuk mengosongkan semua data + akun (TRUNCATE transaksi, saldo_bulanan, dompet, kategori, profil; lalu
+DELETE FROM auth.users) sudah disiapkan; jalankan HANYA kalau mau reset total, tidak bisa dibatalkan.
+
+ANIMASI (ringan: hanya transform dan opacity, sekali per sesi)
+- Tombol/link mengecil sedikit waktu ditekan; Home: skeleton loading, kartu dompet meluncur dari kanan ke kiri
+  (jeda 50ms), menu pop, transaksi terakhir naik satu-satu; History/Kategori/Terhapus: baris naik satu-satu.
+- Setelah PIN rahasia dibuka, Home memutar animasinya lagi (dompet rahasia ikut keluar). Saat dikunci: tanpa animasi,
+  data rahasia hilang seketika (sengaja).
+
+BELUM SELESAI
+- Tes cek_checkpoint() lewat sesi aplikasi (PIN tertutup dan terbuka).
+- Tinjau isi _cek_kunci() dan _catat_gagal() (pembatasan percobaan PIN).
+- Audit fungsi dash_* agar tidak membocorkan dompet rahasia saat PIN tertutup; audit RPC lain yang dipanggil frontend.
+- Tes animasi di HP asli (terutama HP kelas bawah).

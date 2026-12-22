@@ -107,7 +107,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <button type="button" onClick={gantiMode} className="w-full text-sm  ">
+      <button type="button" onClick={gantiMode} className="w-full text-sm mt-3">
         <span>
           {mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}
         </span>

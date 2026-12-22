@@ -106,7 +106,7 @@ export default function History() {
 
   return (
     <main className="px-4 pb-4">
-      <h1 className="py-3 font-semibold">History</h1>
+      <h1 className="py-2 font-semibold ">History</h1>
       <div className="mb-3 flex gap-2">
         <select value={filterDompet} onChange={(e) => ubahDompet(e.target.value)} className={kelasInput}>
           <option value="">Semua dompet</option>

@@ -4,6 +4,8 @@ import buatClient from "../lib/supabase";
 import { ambilDompet } from "../lib/dompet";
 import { ambilKategori, tambahKategori } from "../lib/kategori";
 import { terjemahPesan } from "../lib/pesan";
+import { formatRibuan } from "../lib/format";
+import { angkaMurni } from "../lib/format";
 
 const supabase = buatClient();
 
@@ -200,12 +202,11 @@ export default function FormTransaksi() {
       <label className="text-sm text-gray-600 dark:text-gray-300">
         Jumlah (Rp)
         <input
-          type="number"
+          type="text"
           inputMode="numeric"
-          min="1"
-          step="1"
-          value={jumlah}
-          onChange={(e) => setJumlah(e.target.value)}
+          required
+          value={(formatRibuan(jumlah))}
+          onChange={(e) => setJumlah(angkaMurni(e.target.value))}
           className={kelasInput}
         />
       </label>

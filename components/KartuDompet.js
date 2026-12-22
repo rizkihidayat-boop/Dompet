@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { useState } from "react";
+import Ikon from "./Ikon";
 import { rupiah } from "../lib/format";
 
 // Warna kartu bergantian: ungu, hitam, pink, biru
@@ -9,15 +11,29 @@ const WARNA = [
   "bg-gradient-to-br from-[#38bdf8] to-[#6366f1]",
 ];
 
+
 // Kartu satu dompet (bisa digeser ke samping).
 //  - Ketuk saldo -> dashboard dompet itu (kalau href diberikan)
 //  - Tombol ×     -> minta hapus (kalau onHapus diberikan)
 export default function KartuDompet({ nama, saldo, href, onHapus, punyaOrang = false, urutan = 0, animasi = false }) {
-  const teks = rupiah(saldo);
-  const ukuran = teks.length > 13 ? "text-lg" : "text-2xl";
-  const isiSaldo = <p className={`whitespace-nowrap font-bold ${ukuran}`}>{teks}</p>;
+const teks = rupiah(saldo);
+const [terbuka, setTerbuka] = useState(false);
+
+const ukuranFont = Math.max(
+  12,
+  Math.min(24, 216 / (teks.length * 0.6))
+);
+
+const isiSaldo = (
+  <p
+    style={{ fontSize: `${ukuranFont}px` }}
+    className="whitespace-nowrap font-bold"
+  >
+    {terbuka ? teks : "••••••"}
+  </p>
+);
   return (
-        <div style={{ "--i": urutan }} className={`${animasi ? "muncul-kanan" : ""} relative flex h-36 w-44 shrink-0 flex-col justify-between rounded-2xl p-3 text-white shadow-md ${WARNA[urutan % WARNA.length]}`}>
+        <div style={{"--i": urutan }} className={`${animasi ? "muncul-kanan" : ""} relative flex h-30 w-60 shrink-0 flex-col justify-between rounded-2xl p-3 text-white shadow-md ${WARNA[urutan % WARNA.length]}`} >
       <div className="flex items-start justify-between">
         <h3 className="truncate pr-2 text-sm font-semibold opacity-90">{nama}</h3>
         {onHapus && (
@@ -26,10 +42,28 @@ export default function KartuDompet({ nama, saldo, href, onHapus, punyaOrang = f
           </button>
         )}
       </div>
-      <div>
-        {href ? <Link href={href}>{isiSaldo}</Link> : isiSaldo}
-        <p className="mt-1 text-xs opacity-80">{punyaOrang ? "punya orang" : "pribadi"}</p>
-      </div>
-    </div>
+<div>
+  <div className="flex items-center gap-2">
+    {href ? <Link href={href}>{isiSaldo}</Link> : isiSaldo}
+
+    <button
+      type="button"
+      onClick={() => setTerbuka((sebelumnya) => !sebelumnya)}
+      aria-label={terbuka ? "Sembunyikan saldo" : "Tampilkan saldo"}
+      className="shrink-0 opacity-80 hover:opacity-100"
+    >
+      <Ikon
+        nama={terbuka ? "mataBuka" : "mataTutup"}
+        className="h-5 w-5"
+      />
+    </button>
+  </div>
+
+  <p className="mt-1 text-xs opacity-80">
+    {punyaOrang ? "punya orang" : "pribadi"}
+  </p>
+</div>
+</div>
+
   );
 }

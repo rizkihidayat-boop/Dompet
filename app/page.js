@@ -21,12 +21,13 @@ import SkeletonBaris from "../components/SkeletonBaris";
 const supabase = buatClient();
 
 export default function Home() {
+  const [dompet, setDompet] = useState([]);
+  const [totalTerbuka, setTotalTerbuka] = useState(false);
   const router = useRouter();
   const { alihkan, kunciSemua } = useRahasia();
   const animasi = useAnimasiSekali("home");
   const ketukan = useRef({ jumlah: 0, waktu: 0 });
   const [tampilForm, setTampilForm] = useState(false);
-  const [dompet, setDompet] = useState([]);
   const [nama, setNama] = useState("");
   const [memuat, setMemuat] = useState(true); // true selama data pertama belum datang
   const [akanHapus, setAkanHapus] = useState(null); // dompet yang sedang dikonfirmasi hapus
@@ -136,10 +137,27 @@ export default function Home() {
           <div className="h-10 w-56 rounded-xl bg-white/70" />
         </div>
       ) : (
-        <Link href="/dashboard" className="mb-4 block">
-          <span className="block text-sm">Total saldo</span>
-          <span className="text-4xl font-bold">{rupiah(total)}</span>
-        </Link>
+        <div className="mb-4">
+  <span className="block text-sm">Total saldo</span>
+
+  <div className="flex items-center gap-2">
+    <Link href="/dashboard" className="text-4xl font-bold">
+      {totalTerbuka ? rupiah(total) : "••••••"}
+    </Link>
+
+    <button
+      type="button"
+      onClick={() => setTotalTerbuka((sebelumnya) => !sebelumnya)}
+      aria-label={totalTerbuka ? "Sembunyikan total saldo" : "Tampilkan total saldo"}
+      className="shrink-0 text-gray-600 hover:text-gray-900"
+    >
+      <Ikon
+        nama={totalTerbuka ? "mataBuka" : "mataTutup"}
+        className="h-5 w-5"
+      />
+    </button>
+  </div>
+</div>
       )}
 
       <div className="mb-2 flex items-center justify-between">
@@ -152,7 +170,7 @@ export default function Home() {
       </div>
       <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
         {memuat ? (
-          [0, 1, 2].map((i) => <div key={i} className="h-36 w-44 shrink-0 animate-pulse rounded-2xl bg-white/70" />)
+          [0, 1, 2].map((i) => <div key={i} className="h-30 w-60 shrink-0 animate-pulse rounded-2xl bg-white/70" />)
         ) : (
           <>
             {dompet.length === 0 && (

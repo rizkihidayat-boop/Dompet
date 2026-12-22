@@ -13,6 +13,8 @@ const BENTUK = {
   masuk: "M12 4v12m0 0-4-4m4 4 4-4M5 20h14",
   keluar: "M6 6h12l-1 11H7zM9 6a3 3 0 0 1 6 0",
   transfer: "M7 7h13m0 0-3-3m3 3-3 3M17 17H4m0 0 3-3m-3 3 3 3",
+  mataBuka: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  mataTutup: "m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a13 13 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8",
 };
 
 export default function Ikon({ nama, className = "h-5 w-5" }) {
