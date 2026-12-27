@@ -48,7 +48,11 @@ export default function Home() {
       // Melengkapi checkpoint saldo bulan yang baru berganti (tanpa menunggu hasilnya)
       supabase.rpc("segarkan_checkpoint").then(() => {});
       ambilNama().then(setNama);
-      Promise.all([ambilHistory({ halaman: 0 }), ambilPetaNamaDompet(), ambilPetaKategori()]).then(([h, pd, pk]) => {
+      Promise.all([
+        ambilHistory({ halaman: 0 }),
+        ambilPetaNamaDompet(),
+        ambilPetaKategori(),
+      ]).then(([h, pd, pk]) => {
         setTerakhir(h.data.slice(0, 5));
         setPetaDompet(pd);
         setPetaKategori(pk);
@@ -111,22 +115,51 @@ export default function Home() {
     .join("");
 
   const MENU = [
-    { href: "/dashboard", label: "Dashboard", ikon: "chart", warna: "bg-cyan-400" },
-    { href: "/kategori", label: "Kategori", ikon: "tag", warna: "bg-purple-500" },
-    { href: "/backup", label: "Backup", ikon: "download", warna: "bg-pink-500" },
-    { href: "/terhapus", label: "Terhapus", ikon: "trash", warna: "bg-gray-500" },
+    {
+      href: "/dashboard",
+      label: "Dashboard",
+      ikon: "chart",
+      warna: "bg-cyan-400",
+    },
+    {
+      href: "/kategori",
+      label: "Kategori",
+      ikon: "tag",
+      warna: "bg-purple-500",
+    },
+    {
+      href: "/backup",
+      label: "Backup",
+      ikon: "download",
+      warna: "bg-pink-500",
+    },
+    {
+      href: "/terhapus",
+      label: "Terhapus",
+      ikon: "trash",
+      warna: "bg-gray-500",
+    },
   ];
 
   return (
     <main className="px-4 pb-4 font-sans">
       <div className="flex items-center justify-between py-4">
-        <div className="flex touch-manipulation select-none items-center gap-3" onClick={ketukAvatar}>
+        <div
+          data-tour="profil"
+          className="flex touch-manipulation select-none items-center gap-3"
+          onClick={ketukAvatar}
+        >
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 text-sm font-semibold text-white">
             {inisial || "D"}
           </span>
           <h1 className="text-lg">{nama ? `Halo, ${nama}` : "Dompet Saya"}</h1>
         </div>
-        <Link href="/pengaturan" aria-label="Pengaturan" className="text-gray-600">
+        <Link
+          href="/pengaturan"
+          data-tour="pengaturan"
+          aria-label="Pengaturan"
+          className="text-gray-600"
+        >
           <Ikon nama="gear" className="h-6 w-6" />
         </Link>
       </div>
@@ -137,44 +170,67 @@ export default function Home() {
           <div className="h-10 w-56 rounded-xl bg-white/70" />
         </div>
       ) : (
-        <div className="mb-4">
-  <span className="block text-sm">Total saldo</span>
+        <div className="mb-4" data-tour="total-saldo">
+          <span className="block text-sm">Total saldo</span>
 
-  <div className="flex items-center gap-2">
-    <Link href="/dashboard" className="text-4xl font-bold">
-      {totalTerbuka ? rupiah(total) : "••••••"}
-    </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/dashboard" className="text-4xl font-bold">
+              {totalTerbuka ? rupiah(total) : "••••••"}
+            </Link>
 
-    <button
-      type="button"
-      onClick={() => setTotalTerbuka((sebelumnya) => !sebelumnya)}
-      aria-label={totalTerbuka ? "Sembunyikan total saldo" : "Tampilkan total saldo"}
-      className="shrink-0 text-gray-600 hover:text-gray-900"
-    >
-      <Ikon
-        nama={totalTerbuka ? "mataBuka" : "mataTutup"}
-        className="h-5 w-5"
-      />
-    </button>
-  </div>
-</div>
+            <button
+              type="button"
+              onClick={() => setTotalTerbuka((sebelumnya) => !sebelumnya)}
+              aria-label={
+                totalTerbuka
+                  ? "Sembunyikan total saldo"
+                  : "Tampilkan total saldo"
+              }
+              className="shrink-0 text-gray-600 hover:text-gray-900"
+            >
+              <Ikon
+                nama={totalTerbuka ? "mataBuka" : "mataTutup"}
+                className="h-5 w-5"
+              />
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-xs font-semibold tracking-wide text-gray-500">DOMPET</h2>
+        <h2 className="text-xs font-semibold tracking-wide text-gray-500">
+          DOMPET
+        </h2>
         {!memuat && (
-          <button type="button" onClick={() => setTampilForm(true)} className="text-sm font-semibold text-blue-500">
+          <button
+            type="button"
+            data-tour="tambah-dompet"
+            onClick={() => setTampilForm(true)}
+            className="text-sm font-semibold text-blue-500"
+          >
             Tambah +
           </button>
         )}
       </div>
-      <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div
+        data-tour="daftar-dompet"
+        className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1"
+      >
         {memuat ? (
-          [0, 1, 2].map((i) => <div key={i} className="h-30 w-60 shrink-0 animate-pulse rounded-2xl bg-white/70" />)
+          [0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="h-30 w-60 shrink-0 animate-pulse rounded-2xl bg-white/70"
+            />
+          ))
         ) : (
           <>
             {dompet.length === 0 && (
-              <button type="button" onClick={() => setTampilForm(true)} className="flex h-36 w-44 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-500 text-blue-500">
+              <button
+                type="button"
+                onClick={() => setTampilForm(true)}
+                className="flex h-30 w-60 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-500 text-blue-500"
+              >
                 <span className="text-3xl">+</span>
                 <span className="text-sm">Tambah dompet</span>
               </button>
@@ -198,10 +254,20 @@ export default function Home() {
         )}
       </div>
 
-      {tampilForm && <FormDompet onSelesai={setelahTambah} onBatal={() => setTampilForm(false)} />}
+      {tampilForm && (
+        <FormDompet
+          onSelesai={setelahTambah}
+          onBatal={() => setTampilForm(false)}
+        />
+      )}
 
-      <h2 className="mb-2 text-xs font-semibold tracking-wide text-gray-500">MENU</h2>
-      <div className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <h2 className="mb-2 text-xs font-semibold tracking-wide text-gray-500">
+        MENU
+      </h2>
+      <div
+        data-tour="menu-fitur"
+        className="sembunyi-scroll -mx-4 mb-4 flex gap-3 overflow-x-auto px-4 pb-1"
+      >
         {MENU.map((m, i) => (
           <Link
             key={m.href}
@@ -209,7 +275,9 @@ export default function Home() {
             style={{ "--i": i }}
             className={`${animasi ? "muncul-pop" : ""} flex h-24 w-24 shrink-0 flex-col justify-between rounded-2xl bg-white/80 p-3 shadow-sm`}
           >
-            <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${m.warna}`}>
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${m.warna}`}
+            >
               <Ikon nama={m.ikon} className="h-5 w-5" />
             </span>
             <span className="text-xs leading-tight">{m.label}</span>
@@ -217,8 +285,13 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-xs font-semibold tracking-wide text-gray-500">TRANSAKSI TERAKHIR</h2>
+      <div
+        data-tour="transaksi-terakhir"
+        className="mb-1 flex items-center justify-between"
+      >
+        <h2 className="text-xs font-semibold tracking-wide text-gray-500">
+          TRANSAKSI TERAKHIR
+        </h2>
         <Link href="/history" className="text-sm text-blue-500">
           Lihat semua &gt;
         </Link>
@@ -226,16 +299,29 @@ export default function Home() {
       {memuatTerakhir ? (
         <SkeletonBaris jumlah={3} />
       ) : terakhir.length === 0 ? (
-        <p className="rounded-2xl bg-white/70 p-3 text-sm text-gray-500">Belum ada transaksi.</p>
+        <p className="rounded-2xl bg-white/70 p-3 text-sm text-gray-500">
+          Belum ada transaksi.
+        </p>
       ) : (
         <ul className="divide-y divide-white/70 rounded-2xl bg-white/70 px-3">
           {terakhir.map((t, i) => (
-            <BarisTransaksi key={t.id} t={t} urutan={i} animasi={animasi} petaDompet={petaDompet} petaKategori={petaKategori} />
+            <BarisTransaksi
+              key={t.id}
+              t={t}
+              urutan={i}
+              animasi={animasi}
+              petaDompet={petaDompet}
+              petaKategori={petaKategori}
+            />
           ))}
         </ul>
       )}
 
-      <button type="button" onClick={logOut} className="mt-4 w-full text-sm text-blue-500">
+      <button
+        type="button"
+        onClick={logOut}
+        className="mt-4 w-full text-sm text-blue-500"
+      >
         keluar
       </button>
       {akanHapus && (

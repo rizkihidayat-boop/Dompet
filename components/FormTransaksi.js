@@ -4,8 +4,7 @@ import buatClient from "../lib/supabase";
 import { ambilDompet } from "../lib/dompet";
 import { ambilKategori, tambahKategori } from "../lib/kategori";
 import { terjemahPesan } from "../lib/pesan";
-import { formatRibuan } from "../lib/format";
-import { angkaMurni } from "../lib/format";
+import { formatRibuan, angkaMurni } from "../lib/format";
 
 const supabase = buatClient();
 
@@ -182,11 +181,12 @@ export default function FormTransaksi() {
       className="flex flex-col gap-3 w-full max-w-sm"
     >
       {/* Pilihan jenis. type="button" supaya tidak ikut mengirim form */}
-      <div className="flex gap-2">
+      <div className="flex gap-2" data-tour="jenis-transaksi">
         {JENIS.map((j) => (
           <button
             key={j}
             type="button"
+            data-tour={`mode-${j}`}
             onClick={() => gantiMode(j)}
             className={`flex-1 rounded-lg py-2 text-sm font-semibold capitalize ${
               mode === j
@@ -199,19 +199,19 @@ export default function FormTransaksi() {
         ))}
       </div>
 
-      <label className="text-sm text-gray-600 dark:text-gray-300">
+      <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="jumlah-transaksi">
         Jumlah (Rp)
         <input
           type="text"
           inputMode="numeric"
           required
-          value={(formatRibuan(jumlah))}
+          value={formatRibuan(jumlah)}
           onChange={(e) => setJumlah(angkaMurni(e.target.value))}
           className={kelasInput}
         />
       </label>
 
-      <label className="text-sm text-gray-600 dark:text-gray-300">
+      <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="tanggal-transaksi">
         Tanggal
         <input
           type="date"
@@ -223,7 +223,7 @@ export default function FormTransaksi() {
       </label>
 
       {(mode === "pengeluaran" || mode === "transfer") && (
-        <label className="text-sm text-gray-600 dark:text-gray-300">
+        <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="dompet-asal">
           Dari dompet
           <select
             value={dari_dompet}
@@ -241,7 +241,7 @@ export default function FormTransaksi() {
       )}
 
       {(mode === "pemasukan" || mode === "transfer") && (
-        <label className="text-sm text-gray-600 dark:text-gray-300">
+        <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="dompet-tujuan">
           Ke dompet
           <select
             value={ke_dompet}
@@ -260,7 +260,7 @@ export default function FormTransaksi() {
 
       {mode === "pengeluaran" && (
         <div className="flex flex-col gap-2">
-          <label className="text-sm text-gray-600 dark:text-gray-300">
+          <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="kategori-transaksi">
             Kategori
             <select
               value={kategori_id}
@@ -318,7 +318,7 @@ export default function FormTransaksi() {
         </div>
       )}
       {mode === "transfer" && (
-        <label className="text-sm text-gray-600 dark:text-gray-300">
+        <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="biaya-admin">
           Biaya admin (Rp), boleh kosong
           <input
             type="number"
@@ -333,7 +333,7 @@ export default function FormTransaksi() {
         </label>
       )}
 
-      <label className="text-sm text-gray-600 dark:text-gray-300">
+      <label className="text-sm text-gray-600 dark:text-gray-300" data-tour="keterangan-transaksi">
         Keterangan (opsional)
         <input
           type="text"
@@ -350,6 +350,7 @@ export default function FormTransaksi() {
         type="submit"
         disabled={loading}
         className="rounded-lg bg-blue-500 py-2 font-semibold text-white disabled:opacity-50"
+        data-tour="simpan-transaksi"
       >
         {loading ? "Menyimpan..." : "Simpan"}
       </button>

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 05-security-hardening.sql
+-- 06-security-hardening.sql
 -- Tanggal: 2026-12-19
 --
 -- Mencatat perubahan database setelah migrasi 02, 03, 04:

@@ -3,6 +3,7 @@ import RegistrasiSW from "../components/RegistrasiSW";
 import RahasiaProvider from "../components/RahasiaProvider";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import TutorialProvider from "../components/panduan/TutorialProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,7 +34,9 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <div className="w-full max-w-md mx-auto min-h-dvh pb-20">
-          <RahasiaProvider>{children}</RahasiaProvider>
+          <RahasiaProvider>
+            <TutorialProvider>{children}</TutorialProvider>
+          </RahasiaProvider>
         </div>
 
         <NavBawah />

@@ -13,7 +13,9 @@ export default function NavBawah() {
   const pathname = usePathname();
   if (pathname === "/login") return null;
   return (
-    <nav className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-md -translate-x-1/2 justify-around rounded-t-2xl border-t border-white/60 bg-white/90 px-4 pb-4 pt-2 shadow-[0_-4px_20px_rgba(124,92,240,0.12)] backdrop-blur">
+    <nav
+      data-tour="navigasi"
+      className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-md -translate-x-1/2 justify-around rounded-t-2xl border-t border-white/60 bg-white/90 px-4 pb-4 pt-2 shadow-[0_-4px_20px_rgba(124,92,240,0.12)] backdrop-blur">
       {MENU.map((m) => {
         const aktif = pathname === m.href;
         return (

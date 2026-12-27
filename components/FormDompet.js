@@ -3,11 +3,9 @@ import { useState } from "react";
 import buatClient from "../lib/supabase";
 import { terjemahPesan } from "../lib/pesan";
 import { useRahasia } from "./RahasiaProvider";
-import { formatRibuan, angkaMurni} from "../lib/format";
+import { formatRibuan, angkaMurni } from "../lib/format";
 
 const supabase = buatClient();
-
-
 
 export default function FormDompet({ onSelesai, onBatal }) {
   const { terbuka } = useRahasia(); // kotak "Rahasia" hanya muncul saat mode terbuka
@@ -28,6 +26,7 @@ export default function FormDompet({ onSelesai, onBatal }) {
       rahasia,
       saldo_awal: Number(saldoAwal),
     });
+    setLoading(false);
     if (error) {
       // 23505 = melanggar aturan unik (nama dompet aktif sudah dipakai)
       if (error.code === "23505") {
@@ -36,10 +35,8 @@ export default function FormDompet({ onSelesai, onBatal }) {
         setPesanError(terjemahPesan(error));
         console.error(error);
       }
-      setLoading(false);
       return;
     }
-    setLoading(false);
     onSelesai();
   }
 

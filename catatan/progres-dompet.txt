@@ -166,7 +166,7 @@ KEAMANAN DOMPET RAHASIA (temuan teman, sudah diperbaiki di kode)
 Celah tersisa: kalau kunciRahasia() gagal (offline) saat aplikasi dibuka, halaman tetap tampil. Idenya: buat
 kunciRahasia() mengembalikan sukses/gagal dan tahan halaman bila gagal.
 
-DATABASE: database/05-security-hardening.sql (jalankan terakhir, aman diulang)
+DATABASE: database/06-security-hardening.sql (jalankan terakhir, aman diulang)
 - REVOKE semua hak anon dari dompet, kategori, transaksi; REVOKE TRUNCATE/REFERENCES/TRIGGER dari authenticated.
 - cek_checkpoint() hanya mengembalikan dompet milik sendiri dan dompet rahasia hanya saat PIN terbuka.
 - ubah_pin() dan reset_pin() menambahkan rahasia_sampai = NULL (sesi rahasia ikut ditutup).
@@ -185,3 +185,28 @@ BELUM SELESAI
 - Tinjau isi _cek_kunci() dan _catat_gagal() (pembatasan percobaan PIN).
 - Audit fungsi dash_* agar tidak membocorkan dompet rahasia saat PIN tertutup; audit RPC lain yang dipanggil frontend.
 - Tes animasi di HP asli (terutama HP kelas bawah).
+
+=====================================================================
+UPDATE 2026-12-27 (panduan interaktif, sembunyikan saldo, input ribuan, optimasi)
+=====================================================================
+FITUR BARU
+- Panduan interaktif (driver.js): tutorial Beranda dan Transaksi, otomatis sekali untuk pengguna baru, bisa diulang dari
+  Pengaturan > Bantuan > Panduan Dasar. Halaman teks: app/bantuan/dasar dan app/bantuan/rahasia.
+- Saldo tersembunyi (••••••) sampai ikon mata diketuk (per kartu dompet dan total saldo di Home).
+- Kolom jumlah transaksi dan saldo awal dompet diformat ribuan (1.000.000) lewat formatRibuan/angkaMurni.
+
+OPTIMASI/PERBAIKAN (hasil tinjauan kode)
+- driver.js dimuat lewat import() hanya saat tutorial dijalankan: JS tiap halaman turun dari 260 KB ke 245 KB (gzip).
+- Tutorial yang ditutup (X, klik di luar, Esc) kini dianggap sudah dilihat; sebelumnya muncul lagi tiap membuka Beranda
+  sampai dituntaskan sampai langkah terakhir.
+- angkaMurni membuang nol di depan ("05" jadi "5"); formatRibuan memakai angkaMurni.
+- KartuDompet: "use client", nama state diperjelas (tampil), ukuran huruf titik-titik tetap saat saldo disembunyikan
+  (lebar titik tidak lagi membocorkan besar saldo), kartu "Tambah dompet" disamakan ukurannya dengan kartu dan skeleton.
+- TombolBantuan: onClick sebelumnya mengirim event klik sebagai nama halaman (tidak pernah jalan); sekarang membuka tutorial Beranda.
+- Dibuang: components/panduan/SambutanTutorial.js (file kosong, tidak dipakai). Rapi-rapi kecil di FormDompet, FormTransaksi, NavBawah.
+- Penomoran SQL mengikuti punya pengguna: 05-perbaikan-cek-checkpoint dan 06-security-hardening.
+
+KEPUTUSAN YANG MASIH TERBUKA
+- Halaman "Panduan Fitur Rahasia" selalu bisa dibuka dari Pengaturan dan menyebut gestur ketuk avatar 5x. Siapa pun
+  yang memegang HP yang sudah login bisa membacanya walau PIN tertutup, padahal rancangan awal membuat fiturnya tidak
+  terlihat. Pilihan: tampilkan link/halamannya hanya saat mode terbuka, atau terima risikonya.
