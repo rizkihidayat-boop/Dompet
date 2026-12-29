@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { statusPin, buatPin, ubahPin, resetPin, pesanPin } from "../lib/rahasia";
+import { useTutorial } from "./panduan/TutorialProvider";
 
 const kelasInput = "w-full rounded-lg border border-gray-300 p-2";
 const kelasTombol = "w-full rounded-lg bg-blue-500 py-2 font-semibold text-white disabled:opacity-50";
 
 // Bagian "PIN aplikasi" di halaman Pengaturan: buat, ubah, atau reset PIN (lewat password login).
 export default function PengaturanPin() {
+  const { mulaiTutorial } = useTutorial();
   const [ada, setAda] = useState(null); // null = memuat
   const [mode, setMode] = useState(""); // "" | "buat" | "ubah" | "lupa"
   const [pinLama, setPinLama] = useState("");
@@ -49,6 +51,7 @@ export default function PengaturanPin() {
     if (mode === "buat") setAda(true);
     setPesanSukses(mode === "buat" ? "PIN dibuat." : "PIN diganti.");
     tutup();
+    mulaiTutorial("rahasia"); // langsung ke Beranda dan jalankan tutorial membuka dompet rahasia
   }
 
   const kolomPin = (nilai, ubah, label) => (

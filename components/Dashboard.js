@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import Donat from "./Donat";
+import { BarBudget } from "./Budget";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ambilDashboard, periodeSebelumnya, HITUNG_BIAYA_ADMIN } from "../lib/dashboard";
@@ -126,8 +128,6 @@ export default function Dashboard() {
     rata = Math.round(r.pengeluaran / jumlahHari(periode.dari, periode.sampai));
   }
 
-  const totalKategori = data ? data.kategori.reduce((t, k) => t + k.total, 0) : 0;
-
   return (
     <main className="px-4 pb-4">
       <div className="flex items-center justify-between py-3">
@@ -199,24 +199,8 @@ export default function Dashboard() {
 
           <h2 className="mb-1 mt-4 text-sm font-semibold">Pengeluaran per kategori</h2>
           {data.kategori.length === 0 && <p className="text-sm text-gray-500">Tidak ada pengeluaran pada periode ini.</p>}
-          <ul className="flex flex-col gap-2">
-            {data.kategori.map((k) => {
-              const persen = totalKategori ? Math.round((k.total / totalKategori) * 100) : 0;
-              return (
-                <li key={k.kategori_id} className="text-sm">
-                  <div className="flex justify-between">
-                    <span>{k.nama}</span>
-                    <span>
-                      {rupiah(k.total)} · {persen}%
-                    </span>
-                  </div>
-                  <div className="h-2 rounded bg-zinc-200 dark:bg-gray-700">
-                    <div className="h-2 rounded bg-blue-500" style={{ width: `${persen}%` }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {data.kategori.length > 0 && <Donat data={data.kategori} lalu={data.kategoriLalu} />}
+          {bulanBerjalan && !dompetId && <BarBudget />}
 
           <h2 className="mb-1 mt-4 text-sm font-semibold">5 pengeluaran terbesar</h2>
           {data.terbesar.length === 0 && <p className="text-sm text-gray-500">Belum ada.</p>}

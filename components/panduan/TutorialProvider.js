@@ -14,19 +14,30 @@ import "driver.js/dist/driver.css"; // CSS kecil (~2 KB), JS-nya dimuat belakang
 
 import {
   langkahBeranda,
+  langkahRahasia,
   langkahTransaksi,
 } from "../../lib/tutorial";
 
 const KUNCI_MULAI_MANUAL = "dompet-tutorial-manual";
 
+// Kunci "/" dan "/transaksi" juga dipakai sebagai alamat halamannya: tutorial itu muncul otomatis
+// di halaman tersebut sampai pernah dilihat. "halaman" = alamat tempat tutorial berjalan.
 const DAFTAR_TUTORIAL = {
   "/": {
+    halaman: "/",
     langkah: langkahBeranda,
     kunciSelesai: "dompet-tutorial-beranda",
   },
   "/transaksi": {
+    halaman: "/transaksi",
     langkah: langkahTransaksi,
     kunciSelesai: "dompet-tutorial-transaksi",
+  },
+  // Tidak pernah otomatis (tanpa kunciSelesai): dijalankan sesudah PIN dibuat/diganti dan dari menu Bantuan
+  rahasia: {
+    halaman: "/",
+    langkah: langkahRahasia,
+    kunciSelesai: null,
   },
 };
 
@@ -56,10 +67,10 @@ export default function TutorialProvider({ children }) {
   const tokenRef = useRef(0); // naik tiap tutorial dimulai/dibatalkan, untuk membuang permintaan yang sudah basi
 
   const jalankanTutorial = useCallback(
-    async (halaman) => {
-      const konfigurasi = DAFTAR_TUTORIAL[halaman];
+    async (nama) => {
+      const konfigurasi = DAFTAR_TUTORIAL[nama];
 
-      if (!konfigurasi || pathname !== halaman) return;
+      if (!konfigurasi || pathname !== konfigurasi.halaman) return;
 
       const { langkah, kunciSelesai } = konfigurasi;
 
@@ -100,7 +111,7 @@ export default function TutorialProvider({ children }) {
 
             // Selesaikan tutorial hanya pada langkah terakhir
             if (indeks === langkah.length - 1) {
-              localStorage.setItem(kunciSelesai, "1");
+              if (kunciSelesai) localStorage.setItem(kunciSelesai, "1");
               options.driver.destroy();
               return;
             }
@@ -108,7 +119,7 @@ export default function TutorialProvider({ children }) {
             // Periksa apakah langkah berikutnya perlu mengganti mode
             const perpindahan = PINDAH_MODE[indeks];
 
-            if (halaman === "/transaksi" && perpindahan) {
+            if (nama === "/transaksi" && perpindahan) {
               const tombol = document.querySelector(
                 `[data-tour="${perpindahan.mode}"]`
               );
@@ -146,7 +157,7 @@ export default function TutorialProvider({ children }) {
           // Ditutup lewat tombol X, klik di luar, atau Esc: anggap sudah dilihat supaya tidak muncul lagi tiap kunjungan.
           // (Dari menu Bantuan > Panduan Dasar tutorial tetap bisa diulang.)
           onDestroyStarted: (element, step, options) => {
-            localStorage.setItem(kunciSelesai, "1");
+            if (kunciSelesai) localStorage.setItem(kunciSelesai, "1");
             options.driver.destroy();
           },
 
@@ -181,15 +192,17 @@ export default function TutorialProvider({ children }) {
     [pathname]
   );
 
+  // nama: "/" (beranda), "/transaksi", atau "rahasia". Kalau belum di halamannya, pindah dulu lalu jalan otomatis.
   const mulaiTutorial = useCallback(
-    (halaman) => {
-      const target = halaman || "/";
+    (nama) => {
+      const target = nama || "/";
+      const konfigurasi = DAFTAR_TUTORIAL[target];
 
-      if (!DAFTAR_TUTORIAL[target]) return;
+      if (!konfigurasi) return;
 
-      if (pathname !== target) {
+      if (pathname !== konfigurasi.halaman) {
         sessionStorage.setItem(KUNCI_MULAI_MANUAL, target);
-        router.push(target);
+        router.push(konfigurasi.halaman);
         return;
       }
 
@@ -199,25 +212,17 @@ export default function TutorialProvider({ children }) {
   );
 
   useEffect(() => {
-    const konfigurasi = DAFTAR_TUTORIAL[pathname];
+    const tujuanManual = sessionStorage.getItem(KUNCI_MULAI_MANUAL);
+    const manual = tujuanManual ? DAFTAR_TUTORIAL[tujuanManual] : null;
+    const otomatis = DAFTAR_TUTORIAL[pathname];
 
-    if (!konfigurasi) return;
-
-    const tujuanManual = sessionStorage.getItem(
-      KUNCI_MULAI_MANUAL
-    );
-
-    if (tujuanManual === pathname) {
-      sessionStorage.removeItem(KUNCI_MULAI_MANUAL);
+    if (manual && manual.halaman === pathname) {
+      // Permintaan dari tombol/PIN: jalankan tutorial yang diminta. Penanda dihapus agak belakangan
+      // supaya tetap terbaca kalau efek ini dijalankan dua kali (mode dev React StrictMode).
+      setTimeout(() => sessionStorage.removeItem(KUNCI_MULAI_MANUAL), 0);
+      jalankanTutorial(tujuanManual);
+    } else if (otomatis && !localStorage.getItem(otomatis.kunciSelesai)) {
       jalankanTutorial(pathname);
-    } else {
-      const sudahPernah = localStorage.getItem(
-        konfigurasi.kunciSelesai
-      );
-
-      if (!sudahPernah) {
-        jalankanTutorial(pathname);
-      }
     }
 
     return () => {

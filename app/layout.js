@@ -1,3 +1,4 @@
+import SesiGuard from "../components/SesiGuard";
 import NavBawah from "../components/NavBawah";
 import RegistrasiSW from "../components/RegistrasiSW";
 import RahasiaProvider from "../components/RahasiaProvider";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
 
         <NavBawah />
         <RegistrasiSW />
+        <SesiGuard />
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ambilKategori, tambahKategori, gantiNamaKategori, hapusKategori } from "../../lib/kategori";
+import { ambilKategori, tambahKategori, gantiNamaKategori, hapusKategori, aturBudget } from "../../lib/kategori";
 import { terjemahPesan } from "../../lib/pesan";
 import { useAnimasiSekali } from "../../lib/animasi";
 
@@ -49,6 +49,11 @@ export default function KelolaKategori() {
     }
     setSedangUbah("");
     muat();
+  }
+
+  async function simpanBudget(id, teks) {
+    const { error } = await aturBudget(id, Number(teks) || null);
+    setPesanError(error ? terjemahPesan(error) : "");
   }
 
   async function hapus(id) {
@@ -136,6 +141,16 @@ export default function KelolaKategori() {
                 </span>
               </div>
             )}
+            <input
+              type="text"
+              inputMode="numeric"
+              defaultValue={k.budget ?? ""}
+              onInput={(e) => (e.target.value = e.target.value.replace(/\D/g, ""))}
+              onBlur={(e) => simpanBudget(k.id, e.target.value)}
+              placeholder="Budget per bulan (boleh kosong)"
+              aria-label={`Budget ${k.nama}`}
+              className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-xs dark:bg-gray-800"
+            />
           </li>
         ))}
       </ul>

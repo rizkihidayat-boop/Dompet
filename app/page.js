@@ -16,6 +16,7 @@ import { terjemahPesan } from "../lib/pesan";
 import { useRouter } from "next/navigation";
 import FormDompet from "../components/FormDompet";
 import { useAnimasiSekali } from "../lib/animasi";
+import { JatahHariIni } from "../components/Budget";
 import SkeletonBaris from "../components/SkeletonBaris";
 
 const supabase = buatClient();
@@ -196,6 +197,8 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {!memuat && <JatahHariIni />}
 
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-xs font-semibold tracking-wide text-gray-500">

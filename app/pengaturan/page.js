@@ -8,6 +8,7 @@ import { rupiah } from "../../lib/format";
 import { terjemahPesan } from "../../lib/pesan";
 import PengaturanPin from "../../components/PengaturanPin";
 import { useRahasia } from "../../components/RahasiaProvider";
+import { statusPin } from "../../lib/rahasia";
 
 const supabase = buatClient();
 const kelasLink = "block border-b py-3 dark:border-gray-700";
@@ -20,6 +21,11 @@ export default function Pengaturan() {
   const [sedangCek, setSedangCek] = useState(false);
   const [pesanError, setPesanError] = useState("");
   const [bantuanTerbuka, setBantuanTerbuka] = useState(false);
+  const [adaPin, setAdaPin] = useState(false); // panduan fitur rahasia hanya ditampilkan kalau PIN sudah dibuat
+
+  useEffect(() => {
+    statusPin().then((s) => setAdaPin(Boolean(s.ada_pin)));
+  }, []);
 
   useEffect(() => {
     ambilNama().then(setNama);
@@ -86,12 +92,14 @@ export default function Pengaturan() {
               Panduan Dasar
             </Link>
 
-            <Link
-              href="/bantuan/rahasia"
-              className="block rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              Panduan Fitur Rahasia
-            </Link>
+            {adaPin && (
+              <Link
+                href="/bantuan/rahasia"
+                className="block rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                Panduan Fitur Rahasia
+              </Link>
+            )}
           </div>
         )}
       </div>

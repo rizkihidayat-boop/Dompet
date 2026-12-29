@@ -41,9 +41,14 @@ CATATAN KONDISI KODE
   (dompet-tutorial-beranda, dompet-tutorial-transaksi), juga terisi kalau tutorial ditutup di tengah jalan.
   driver.js dimuat belakangan lewat import(), jadi tidak membebani kunjungan biasa.
 - Saldo disembunyikan (••••••) sampai ikon mata diketuk: per kartu dompet dan pada total saldo Home.
+- Tutorial dompet rahasia (lib/tutorial.js: langkahRahasia): tidak pernah otomatis. Jalan LANGSUNG setelah PIN dibuat,
+  diganti, atau di-reset (components/PengaturanPin.js memanggil mulaiTutorial("rahasia") lalu pindah ke Beranda), dan bisa
+  diulang dari Pengaturan > Bantuan > Panduan Fitur Rahasia > tombol "Tutorial Interaktif". Link panduan itu hanya
+  tampil kalau PIN sudah dibuat (statusPin di app/pengaturan/page.js). Nama tutorial yang dikenal mulaiTutorial:
+  "/" (beranda), "/transaksi", "rahasia".
 - Kolom angka (jumlah transaksi, saldo awal dompet) memakai formatRibuan/angkaMurni dari lib/format.js; isi state-nya
-  angka murni tanpa titik. Halaman Panduan Fitur Rahasia (app/bantuan/rahasia) menjelaskan gestur ketuk avatar 5x kepada
-  siapa pun yang membuka Pengaturan (lihat catatan di progres-dompet.txt).
+  angka murni tanpa titik. Halaman Panduan Fitur Rahasia (app/bantuan/rahasia) tetap bisa dibuka lewat
+  alamat langsung; yang disembunyikan hanya link-nya bagi akun tanpa PIN.
 
 CARA MEMULIHKAN DI KOMPUTER (atau folder baru)
 1. Ekstrak zip ke folder baru.

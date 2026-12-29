@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import TombolBantuan from "../../../components/panduan/TombolBantuan";
 
 export default function PanduanRahasia() {
   const bagian = [
@@ -90,6 +91,15 @@ export default function PanduanRahasia() {
       <p className="mb-5 text-sm text-gray-500">
         Pelajari cara membuat PIN, membuka, dan mengunci Dompet Rahasia.
       </p>
+
+      <div className="mb-6">
+        <TombolBantuan
+          tutorial="rahasia"
+          className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700"
+        >
+          Tutorial Interaktif Dompet Rahasia
+        </TombolBantuan>
+      </div>
 
       <div className="space-y-6">
         {bagian.map((item, index) => (

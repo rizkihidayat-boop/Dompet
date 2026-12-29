@@ -206,7 +206,13 @@ OPTIMASI/PERBAIKAN (hasil tinjauan kode)
 - Dibuang: components/panduan/SambutanTutorial.js (file kosong, tidak dipakai). Rapi-rapi kecil di FormDompet, FormTransaksi, NavBawah.
 - Penomoran SQL mengikuti punya pengguna: 05-perbaikan-cek-checkpoint dan 06-security-hardening.
 
-KEPUTUSAN YANG MASIH TERBUKA
-- Halaman "Panduan Fitur Rahasia" selalu bisa dibuka dari Pengaturan dan menyebut gestur ketuk avatar 5x. Siapa pun
-  yang memegang HP yang sudah login bisa membacanya walau PIN tertutup, padahal rancangan awal membuat fiturnya tidak
-  terlihat. Pilihan: tampilkan link/halamannya hanya saat mode terbuka, atau terima risikonya.
+TUTORIAL DOMPET RAHASIA (keputusan: gestur diajarkan saat PIN dibuat)
+- Masalah: panduan rahasia terbuka untuk siapa pun yang membuka Pengaturan, tapi kalau dikunci di balik mode terbuka,
+  pengguna tidak akan pernah tahu gestur ketuk avatar 5x.
+- Solusi: tutorial interaktif "rahasia" (4 langkah: buka, kunci, buat dompet rahasia, kunci otomatis) berjalan langsung
+  setelah PIN dibuat, diganti, atau di-reset. Tidak pernah otomatis di luar itu; bisa diulang dari halaman Panduan
+  Fitur Rahasia. Link ke panduan itu di menu Bantuan hanya muncul kalau PIN sudah dibuat.
+- Sisa risiko: alamat /bantuan/rahasia tetap bisa dibuka langsung kalau diketik. Yang melindungi data tetap PIN + batas
+  5x salah lalu blokir 15 menit, bukan kerahasiaan gestur.
+- Diuji dengan browser tiruan (jsdom): PIN dibuat/diganti -> Beranda + tutorial rahasia (mode produksi dan dev StrictMode),
+  ditutup/dilewati tidak menyimpan penanda, ulang dari Bantuan, tutorial Beranda/Transaksi tetap jalan. Belum dicoba di HP asli.
